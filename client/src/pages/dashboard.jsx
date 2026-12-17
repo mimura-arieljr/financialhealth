@@ -6,7 +6,7 @@ import { useQuickAdd } from '../hooks/useQuickAdd'
 import { logRecurringExpense } from '../lib/recurring'
 import { compareMonth, sumInMonth } from '../lib/finance'
 import { dashboardHeadline } from '../lib/headlines'
-import { fmtPeso, isDue, monthKey, monthName } from '../lib/utils'
+import { fmtMoney, isDue, monthKey, monthName } from '../lib/utils'
 import { PageHeader } from '../components/ui/pageHeader'
 import { Chip } from '../components/ui/pill'
 import { Loading } from '../components/ui/spinner'
@@ -77,7 +77,7 @@ export default function Dashboard() {
         headline={dashboardHeadline({ spent, comparison: compareMonth(data.expenses, current, now) })}
         chips={<>
           {billsDue > 0 && <Chip dot="alert" to="/recurring">{billsDue} {billsDue === 1 ? 'bill' : 'bills'} due</Chip>}
-          <Chip dot={net < 0 ? 'alert' : 'good'} to="/analytics">Net {fmtPeso(net, { sign: true })}</Chip>
+          <Chip dot={net < 0 ? 'alert' : 'good'} to="/analytics">Net {fmtMoney(net, { sign: true })}</Chip>
         </>}
       />
 

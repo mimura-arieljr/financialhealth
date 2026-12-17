@@ -10,7 +10,7 @@ import { DAYS_OF_WEEK } from '../lib/consts'
 import { recurringStatus, daysUntil, monthlyEquivalent, sortByAttention } from '../lib/recurringStatus'
 import { recurringHeadline } from '../lib/headlines'
 import { categoryColorMap, categoryColor } from '../lib/palette'
-import { fmtDayMonth, fmtMoney, fmtPeso, ordinal } from '../lib/utils'
+import { fmtDayMonth, fmtMoney, ordinal } from '../lib/utils'
 import { Modal } from '../components/ui/modal'
 import { Card } from '../components/ui/card'
 import { Button } from '../components/ui/button'
@@ -55,7 +55,7 @@ function RecurringRow({ item, now, colors, onEdit, onDelete, onToggle, onPay, bu
         <p className="text-sm font-semibold truncate flex items-center gap-2">
           <span className="truncate">{item.description}</span>
           {item.credit_cards?.name && <Badge className="max-md:hidden">{item.credit_cards.name}</Badge>}
-          <span className="md:hidden font-semibold text-muted tnum shrink-0">· {fmtPeso(item.amount)}</span>
+          <span className="md:hidden font-semibold text-muted tnum shrink-0">· {fmtMoney(item.amount)}</span>
         </p>
         <p className="text-xs text-muted truncate">{scheduleLine(item)}</p>
         <div className="md:hidden mt-1">{statusBadge(item, s, now)}</div>
@@ -208,7 +208,7 @@ export default function Recurring() {
             <>
               {/* Desktop: one attention-sorted list; mobile: needs attention, then coming up */}
               <div className="hidden md:block">
-                {active.length > 0 && groupTitle(`Active · ${active.length}`, `≈ ${fmtPeso(monthlyTotal)} / month`)}
+                {active.length > 0 && groupTitle(`Active · ${active.length}`, `≈ ${fmtMoney(monthlyTotal)} / month`)}
                 <div className="space-y-1">{active.map(row)}</div>
               </div>
               <div className="md:hidden">

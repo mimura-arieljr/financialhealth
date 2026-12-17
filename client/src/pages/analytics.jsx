@@ -4,7 +4,7 @@ import { fetchCached } from '../lib/cache'
 import { useAuth } from '../hooks/useAuth'
 import { useQuickAdd } from '../hooks/useQuickAdd'
 import { analyticsHeadline } from '../lib/headlines'
-import { fmtPeso, fmtShort, getLast12Months, getCurrentYear, getMonthsOfYear, monthKey, monthName } from '../lib/utils'
+import { fmtMoney, fmtShort, getLast12Months, getCurrentYear, getMonthsOfYear, monthKey, monthName } from '../lib/utils'
 import { Card } from '../components/ui/card'
 import { Chip } from '../components/ui/pill'
 import { PageHeader } from '../components/ui/pageHeader'
@@ -115,8 +115,8 @@ export default function Analytics() {
                 </div>
               </Ring>
               <div className="flex gap-4 text-xs">
-                <span><span className="font-bold tnum">{fmtPeso(monthRevenue)}</span> <span className="text-muted">in</span></span>
-                <span><span className="font-bold tnum">{fmtPeso(monthExpenses)}</span> <span className="text-muted">out</span></span>
+                <span><span className="font-bold tnum">{fmtMoney(monthRevenue)}</span> <span className="text-muted">in</span></span>
+                <span><span className="font-bold tnum">{fmtMoney(monthExpenses)}</span> <span className="text-muted">out</span></span>
               </div>
               <p className="text-[11px] text-faint">Black tick marks the 20% target</p>
             </div>
@@ -129,8 +129,8 @@ export default function Analytics() {
             <EmptyState title="Not enough data yet" body="You need at least one past month with income this year." />
           ) : (
             <>
-              <p className={`text-[30px] font-bold tracking-[-0.03em] tnum leading-tight ${projectedYearEnd < 0 ? 'text-alert' : ''}`}>{fmtPeso(projectedYearEnd)}</p>
-              <p className="text-xs text-muted mt-1">avg monthly net <span className="font-semibold text-ink tnum">{fmtPeso(avgMonthlyNet, { sign: true })}</span></p>
+              <p className={`text-[30px] font-bold tracking-[-0.03em] tnum leading-tight ${projectedYearEnd < 0 ? 'text-alert' : ''}`}>{fmtMoney(projectedYearEnd)}</p>
+              <p className="text-xs text-muted mt-1">avg monthly net <span className="font-semibold text-ink tnum">{fmtMoney(avgMonthlyNet, { sign: true })}</span></p>
               <div className="mt-3">
                 <BarSeries data={projectionData} xKey="month" stacked height={190}
                   bars={[{ key: 'Actual', name: 'Actual' }, { key: 'Projected', name: 'Projected' }]}

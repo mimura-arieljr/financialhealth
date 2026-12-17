@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { sumInMonth, compareMonth, computeBankBalances, bankMonthFlow, cardDebt, categoryTotals } from './finance'
+import { sumInMonth, compareMonth, computeBankBalances, bankMonthFlow, cardDebt, categoryTotals, isUnpaid } from './finance'
 
 const NOW = new Date(2026, 10, 21)
 const rows = [
@@ -82,4 +82,10 @@ describe('categoryTotals', () => {
   })
   it('all months', () => expect(categoryTotals(exps, cats, '')[0]).toEqual({ id: 'f', name: 'Food', value: 1149 }))
   it('empty', () => expect(categoryTotals([], cats, '2026-11')).toEqual([]))
+})
+
+describe('isUnpaid', () => {
+  it('unsettled card charge', () => expect(isUnpaid({ credit_card_id: 'c', is_card_settled: false })).toBe(true))
+  it('settled card charge', () => expect(isUnpaid({ credit_card_id: 'c', is_card_settled: true })).toBe(false))
+  it('cash counts as paid', () => expect(isUnpaid({ credit_card_id: null, is_card_settled: false })).toBe(false))
 })

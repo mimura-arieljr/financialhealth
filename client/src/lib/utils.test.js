@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import {
   monthKey, shiftMonth, daysInMonth, monthName, monthShort, monthLabel,
-  fmtDayMonth, lastMonthEnd, monthOptions, fmtPeso, fmtMoney, fmtShort, ordinal, pctChange, deltaTone,
+  fmtDayMonth, lastMonthEnd, monthOptions, fmtMoney, fmtShort, ordinal, pctChange, deltaTone,
 } from './utils'
 
 const NOW = new Date(2026, 10, 21) // Sat 21 Nov 2026
@@ -30,18 +30,6 @@ describe('month helpers', () => {
   it('monthOptions', () => {
     expect(monthOptions(['2026-09', '2026-11', '2026-09', '2027-01'], NOW)).toEqual(['2026-11', '2026-09'])
     expect(monthOptions(['2026-08'], NOW)).toEqual(['2026-11', '2026-08'])
-  })
-})
-
-describe('fmtPeso', () => {
-  it('whole pesos with separators', () => expect(fmtPeso(18420)).toBe('₱18,420'))
-  it('rounds', () => expect(fmtPeso(18420.6)).toBe('₱18,421'))
-  it('accepts strings', () => expect(fmtPeso('549.00')).toBe('₱549'))
-  it('real minus sign', () => expect(fmtPeso(-1240)).toBe('−₱1,240'))
-  it('plus sign on request', () => expect(fmtPeso(42000, { sign: true })).toBe('+₱42,000'))
-  it('no sign on zero', () => {
-    expect(fmtPeso(0, { sign: true })).toBe('₱0')
-    expect(fmtPeso(-0.4)).toBe('₱0')
   })
 })
 

@@ -55,8 +55,11 @@ export function bankMonthFlow(bankId, { expenses, revenues, transfers }, key) {
     - sum(expenses.filter(e => inMonth(e) && e.bank_id === bankId && leavesBank(e)))
 }
 
+// A card charge not yet settled; cash expenses count as paid
+export const isUnpaid = (e) => Boolean(e.credit_card_id) && e.is_card_settled === false
+
 export function cardDebt(expenses) {
-  const unpaid = expenses.filter(e => e.credit_card_id && e.is_card_settled === false)
+  const unpaid = expenses.filter(isUnpaid)
   return { total: sum(unpaid), cardCount: new Set(unpaid.map(e => e.credit_card_id)).size }
 }
 

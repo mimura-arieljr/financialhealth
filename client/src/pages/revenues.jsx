@@ -8,7 +8,7 @@ import { deletePrompt } from '../components/ui/confirmContext'
 import { compareMonth } from '../lib/finance'
 import { revenuesHeadline } from '../lib/headlines'
 import { groupByDay } from '../lib/grouping'
-import { fmtMoney, fmtPeso, getLast12Months, monthKey, monthName, monthOptions } from '../lib/utils'
+import { fmtMoney, getLast12Months, monthKey, monthName, monthOptions } from '../lib/utils'
 import { Modal } from '../components/ui/modal'
 import { Card } from '../components/ui/card'
 import { Button } from '../components/ui/button'
@@ -94,7 +94,7 @@ export default function Revenues() {
           total: monthTotal, count: inMonth.length, monthName: month ? monthName(month) : null,
           comparison: month ? compareMonth(revenues, month, now) : null,
         })}
-        chips={!loading && avg12 > 0 && <Chip dot="cyan">12-month avg {fmtPeso(avg12)}</Chip>}
+        chips={!loading && avg12 > 0 && <Chip dot="cyan">12-month avg {fmtMoney(avg12)}</Chip>}
         month={<MonthSwitcher value={month} onChange={setMonth} options={monthOptions(revenues.map(r => r.date?.slice(0, 7)), now)} />}
         actions={<Button icon={<PlusIcon />} onClick={() => openQuickAdd('revenue')} className="max-lg:hidden">Add revenue</Button>}
       />

@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { computeBankBalances, bankMonthFlow } from '../../lib/finance'
-import { fmtMoney, fmtPeso, lastMonthEnd, monthKey, monthName, pctChange, shiftMonth } from '../../lib/utils'
+import { fmtMoney, lastMonthEnd, monthKey, monthName, pctChange, shiftMonth } from '../../lib/utils'
 import { Card, Panel } from '../../components/ui/card'
 import { Button } from '../../components/ui/button'
 import { DeltaPill } from '../../components/ui/pill'
@@ -9,8 +9,8 @@ import { EmptyState } from '../../components/ui/emptyState'
 import { PlusIcon, TransferIcon } from '../../components/ui/icons'
 
 function flowLine(flow) {
-  if (Math.round(flow) > 0) return `↑ ${fmtPeso(flow)} in`
-  if (Math.round(flow) < 0) return `↓ ${fmtPeso(Math.abs(flow))} out`
+  if (Math.round(flow * 100) > 0) return `↑ ${fmtMoney(flow)} in`
+  if (Math.round(flow * 100) < 0) return `↓ ${fmtMoney(Math.abs(flow))} out`
   return 'no change'
 }
 
@@ -44,7 +44,7 @@ export function BalanceCard({ data, now, onAddExpense, onTransfer }) {
                 <div className="flex items-center gap-1.5 text-xs font-semibold min-w-0">
                   <BankAvatar name={b.name} /><span className="truncate">{b.name}</span>
                 </div>
-                <p className="text-sm font-bold tnum mt-1.5">{fmtPeso(b.balance)}</p>
+                <p className="text-sm font-bold tnum mt-1.5">{fmtMoney(b.balance)}</p>
                 <p className="text-[11px] text-faint tnum">{flowLine(bankMonthFlow(b.id, data, current))}</p>
               </div>
             ))}

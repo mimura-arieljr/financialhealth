@@ -6,11 +6,11 @@ import { useQuickAdd } from '../hooks/useQuickAdd'
 import { useConfirm } from '../hooks/useConfirm'
 import { deletePrompt } from '../components/ui/confirmContext'
 import { logRecurringExpense } from '../lib/recurring'
-import { cardDebt, categoryTotals } from '../lib/finance'
+import { cardDebt, categoryTotals, isUnpaid } from '../lib/finance'
 import { expensesHeadline } from '../lib/headlines'
 import { groupByDay } from '../lib/grouping'
 import { categoryColorMap, categoryColor } from '../lib/palette'
-import { fmtMoney, fmtPeso, isDue, monthKey, monthName, monthOptions } from '../lib/utils'
+import { fmtMoney, isDue, monthKey, monthName, monthOptions } from '../lib/utils'
 import { Modal } from '../components/ui/modal'
 import { Card } from '../components/ui/card'
 import { Button, IconButton } from '../components/ui/button'
@@ -30,6 +30,7 @@ import { ExpenseForm } from '../components/forms/expenseForm'
 
 const PAGE_SIZE = 10
 const MARKED_OPTIONS = [{ value: 'marked', label: 'Marked' }, { value: 'unmarked', label: 'Not marked' }]
+const PAID_OPTIONS = [{ value: 'paid', label: 'Paid' }, { value: 'unpaid', label: 'Unpaid' }]
 
 function cardStatus(e) {
   if (!e.credit_card_id) return { label: 'Cash', tone: 'neutral', short: 'Cash' }
@@ -46,7 +47,7 @@ function DueToLog({ items, onLog, onDismiss, logging }) {
           <li key={item.id} className="flex items-center gap-2 bg-sub rounded-row pl-3 pr-1.5 py-1.5">
             <div className="min-w-0 flex-1">
               <p className="text-sm font-semibold truncate">{item.description}</p>
-              <p className="text-xs text-muted tnum">{fmtPeso(item.amount)}</p>
+              <p className="text-xs text-muted tnum">{fmtMoney(item.amount)}</p>
             </div>
             <Button size="sm" variant="cyan" disabled={logging === item.id} onClick={() => onLog(item)}>
               {logging === item.id ? 'Logging...' : 'Log'}
@@ -80,7 +81,7 @@ function UnpaidCards({ cards, onSettle, settling }) {
           <li key={cc.id} className="flex items-center gap-2 bg-sub rounded-row pl-3 pr-1.5 py-1.5">
             <div className="min-w-0 flex-1">
               <p className="text-sm font-semibold truncate">{cc.name}</p>
-              <p className="text-xs text-muted tnum">{cc.items.length} {cc.items.length === 1 ? 'charge' : 'charges'} · <span className="text-warn font-semibold">{fmtPeso(cc.total)}</span></p>
+              <p className="text-xs text-muted tnum">{cc.items.length} {cc.items.length === 1 ? 'charge' : 'charges'} · <span className="text-warn font-semibold">{fmtMoney(cc.total)}</span></p>
             </div>
             <Button size="sm" variant="white" disabled={settling === cc.id} onClick={() => confirmSettle(cc)}>
               {settling === cc.id ? 'Settling...' : 'Settle all'}
@@ -105,12 +106,12 @@ function ByCategory({ totals, colors, subtitle }) {
             <span className="flex-1 h-2 bg-sub rounded-full overflow-hidden">
               <span className="block h-full rounded-full" style={{ width: `${(c.value / max) * 100}%`, background: categoryColor(colors, c.id) }} />
             </span>
-            <span className="w-20 text-right font-semibold tnum">{fmtPeso(c.value)}</span>
+            <span className="w-24 text-right font-semibold tnum">{fmtMoney(c.value)}</span>
           </li>
         ))}
       </ul>
       {rest.length > 0 && (
-        <p className="text-xs text-muted mt-3">+{rest.length} more · <span className="tnum">{fmtPeso(rest.reduce((s, c) => s + c.value, 0))}</span></p>
+        <p className="text-xs text-muted mt-3">+{rest.length} more · <span className="tnum">{fmtMoney(rest.reduce((s, c) => s + c.value, 0))}</span></p>
       )}
     </Card>
   )
@@ -137,6 +138,7 @@ export default function Expenses() {
   const [filterBank, setFilterBank] = useState('')
   const [filterCard, setFilterCard] = useState('')
   const [filterMarked, setFilterMarked] = useState('')
+  const [filterPaid, setFilterPaid] = useState('')
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(0)
   const [settlingCard, setSettlingCard] = useState(null)
@@ -240,7 +242,7 @@ export default function Expenses() {
   const visibleDue = dueItems.filter(i => !dismissedDue.includes(i.id))
   const unpaidByCard = creditCards
     .map(cc => {
-      const items = expenses.filter(e => e.credit_card_id === cc.id && e.is_card_settled === false)
+      const items = expenses.filter(e => e.credit_card_id === cc.id && isUnpaid(e))
       return { ...cc, items, total: items.reduce((s, e) => s + Number(e.amount), 0) }
     })
     .filter(cc => cc.items.length > 0)
@@ -252,16 +254,18 @@ export default function Expenses() {
     if (filterCard && e.credit_card_id !== filterCard) return false
     if (filterMarked === 'marked' && !e.is_marked) return false
     if (filterMarked === 'unmarked' && e.is_marked) return false
+    if (filterPaid === 'paid' && isUnpaid(e)) return false
+    if (filterPaid === 'unpaid' && !isUnpaid(e)) return false
     if (q && !e.description?.toLowerCase().includes(q)) return false
     return true
   })
   const filteredTotal = filtered.reduce((s, e) => s + Number(e.amount), 0)
-  const hasFilters = filterCategory || filterBank || filterCard || filterMarked || search
+  const hasFilters = filterCategory || filterBank || filterCard || filterMarked || filterPaid || search
   const totalPages = Math.ceil(filtered.length / PAGE_SIZE)
   const paginated = filtered.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE)
 
   const clearFilters = () => {
-    setFilterCategory(''); setFilterBank(''); setFilterCard(''); setFilterMarked(''); setSearch(''); setPage(0)
+    setFilterCategory(''); setFilterBank(''); setFilterCard(''); setFilterMarked(''); setFilterPaid(''); setSearch(''); setPage(0)
   }
 
   const topCards = [
@@ -279,8 +283,8 @@ export default function Expenses() {
           top: catTotals[0] ? { name: catTotals[0].name, total: catTotals[0].value } : null,
         })}
         chips={!loading && <>
-          {markedTotal > 0 && <Chip dot="cyan">{fmtPeso(markedTotal)} marked</Chip>}
-          {unpaidTotal > 0 && <Chip dot="warn">{fmtPeso(unpaidTotal)} unpaid on cards</Chip>}
+          {markedTotal > 0 && <Chip dot="cyan">{fmtMoney(markedTotal)} marked</Chip>}
+          {unpaidTotal > 0 && <Chip dot="warn">{fmtMoney(unpaidTotal)} unpaid on cards</Chip>}
         </>}
         month={<MonthSwitcher value={month} onChange={withReset(setMonth)} options={monthOptions(expenses.map(e => e.date?.slice(0, 7)), now)} />}
         actions={<Button icon={<PlusIcon />} onClick={() => openQuickAdd('expense')} className="max-lg:hidden">Add expense</Button>}
@@ -301,6 +305,7 @@ export default function Expenses() {
               {banks.length > 0 && <FilterPill label="Bank" value={filterBank} onChange={withReset(setFilterBank)} options={banks.map(b => ({ value: b.id, label: b.name }))} />}
               {creditCards.length > 0 && <FilterPill label="Card" value={filterCard} onChange={withReset(setFilterCard)} options={creditCards.map(c => ({ value: c.id, label: c.name }))} />}
               <FilterPill label="Marked" value={filterMarked} onChange={withReset(setFilterMarked)} options={MARKED_OPTIONS} />
+              <FilterPill label="Paid" value={filterPaid} onChange={withReset(setFilterPaid)} options={PAID_OPTIONS} />
               {hasFilters && <Button size="sm" variant="light" onClick={clearFilters} className="shrink-0">Clear</Button>}
             </div>
             <p className="lg:ml-auto text-xs text-muted whitespace-nowrap">

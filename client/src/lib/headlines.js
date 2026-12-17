@@ -1,4 +1,4 @@
-import { fmtPeso } from './utils'
+import { fmtMoney } from './utils'
 
 // Each builder returns { before, strong, after }; the page renders `strong` in bold
 const h = (before, strong = '', after = '') => ({ before, strong, after })
@@ -16,27 +16,27 @@ function comparisonClause(comparison) {
 export function dashboardHeadline({ spent, comparison }) {
   if (!spent) return h('Nothing spent yet this month.')
   const clause = comparisonClause(comparison)
-  return h("You've spent ", fmtPeso(spent), clause ? `${clause}.` : ' so far.')
+  return h("You've spent ", fmtMoney(spent), clause ? `${clause}.` : ' so far.')
 }
 
 export function expensesHeadline({ total, count, monthName, top }) {
   if (!count) return h(monthName ? `No expenses in ${monthName}.` : 'No expenses yet.')
   const where = monthName ? `in ${monthName}` : 'in total'
-  const topLine = monthName && top ? ` ${top.name} is your biggest category at ${fmtPeso(top.total)}.` : ''
-  return h('', fmtPeso(total), ` across ${plural(count, 'expense', 'expenses')} ${where}.${topLine}`)
+  const topLine = monthName && top ? ` ${top.name} is your biggest category at ${fmtMoney(top.total)}.` : ''
+  return h('', fmtMoney(total), ` across ${plural(count, 'expense', 'expenses')} ${where}.${topLine}`)
 }
 
 export function revenuesHeadline({ total, count, monthName, comparison }) {
   if (!count) return h(monthName ? `No income logged in ${monthName}.` : 'No income logged yet.')
   const where = monthName ? `in ${monthName}` : 'in total'
   const clause = monthName ? comparisonClause(comparison) : ''
-  return h('', fmtPeso(total), ` from ${plural(count, 'entry', 'entries')} ${where}${clause}.`)
+  return h('', fmtMoney(total), ` from ${plural(count, 'entry', 'entries')} ${where}${clause}.`)
 }
 
 export function transfersHeadline({ total, count, monthName }) {
   if (!count) return h(monthName ? `No transfers in ${monthName}.` : 'No transfers yet.')
   const where = monthName ? ` in ${monthName},` : ''
-  return h('', fmtPeso(total), ` moved between your banks${where} across ${plural(count, 'transfer', 'transfers')}.`)
+  return h('', fmtMoney(total), ` moved between your banks${where} across ${plural(count, 'transfer', 'transfers')}.`)
 }
 
 export function recurringHeadline({ activeCount, monthlyTotal, dueCount }) {
@@ -44,7 +44,7 @@ export function recurringHeadline({ activeCount, monthlyTotal, dueCount }) {
   const due = dueCount === 0 ? 'Nothing needs paying now.'
     : dueCount === 1 ? '1 needs paying now.'
       : `${dueCount} need paying now.`
-  return h(`${activeCount} active, about `, `${fmtPeso(monthlyTotal)} a month`, `. ${due}`)
+  return h(`${activeCount} active, about `, `${fmtMoney(monthlyTotal)} a month`, `. ${due}`)
 }
 
 export function analyticsHeadline({ savingsRate, monthName }) {

@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { dueSoon, recurringStatus, daysUntil } from '../../lib/recurringStatus'
-import { fmtDayMonth, fmtPeso } from '../../lib/utils'
+import { fmtDayMonth, fmtMoney } from '../../lib/utils'
 import { Card } from '../../components/ui/card'
 import { Button } from '../../components/ui/button'
 import { Badge } from '../../components/ui/pill'
@@ -30,7 +30,7 @@ export function DueSoonCard({ recurring, now, onPay, paying, error }) {
               <div key={item.id} className="bg-sub rounded-row p-3 flex sm:flex-col justify-between gap-2 min-w-0">
                 <div className="min-w-0">
                   <p className={`text-[11px] font-bold ${line.cls}`}>{line.text}</p>
-                  <p className="text-sm font-bold mt-1 truncate">{item.description} <span className="font-semibold text-muted tnum">· {fmtPeso(item.amount)}</span></p>
+                  <p className="text-sm font-bold mt-1 truncate">{item.description} <span className="font-semibold text-muted tnum">· {fmtMoney(item.amount)}</span></p>
                 </div>
                 <div className="shrink-0 self-center sm:self-start">
                   {due

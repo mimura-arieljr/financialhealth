@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { SparkleIcon, GearIcon } from '../ui/icons'
 import { ShellSlotTarget } from './shellSlot'
+import { NotificationBell } from './notifications'
 
 const TABS = [
   { to: '/', label: 'Dashboard', end: true },
@@ -75,6 +76,7 @@ export function TopBar({ email }) {
           className={({ isActive }) => `${ROUND} bg-ink text-cyan ${isActive ? 'ring-2 ring-cyan-ink ring-offset-2 ring-offset-canvas' : 'hover:bg-ink/85'}`}>
           <SparkleIcon className="w-5 h-5" />
         </NavLink>
+        <NotificationBell className={`${ROUND} bg-card hover:bg-sub`} />
         <NavLink to="/settings" viewTransition aria-label="Settings" title="Settings"
           className={({ isActive }) => `${ROUND} ${isActive ? 'bg-ink text-white' : 'bg-card hover:bg-sub'}`}>
           <GearIcon className="w-5 h-5" />
@@ -93,6 +95,7 @@ export function TopBar({ email }) {
         <Link to="/ai" aria-label="AI Chat" className={`${ROUND} hidden peer-empty:grid bg-ink text-cyan`}>
           <SparkleIcon className="w-5 h-5" />
         </Link>
+        <NotificationBell className={`${ROUND} bg-card`} />
       </div>
     </header>
   )

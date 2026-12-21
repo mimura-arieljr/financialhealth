@@ -3,7 +3,6 @@ import { supabase } from '../lib/supabase'
 import { fetchCached } from '../lib/cache'
 import { useAuth } from '../hooks/useAuth'
 import { useQuickAdd } from '../hooks/useQuickAdd'
-import { logRecurringExpense } from '../lib/recurring'
 import { compareMonth, sumInMonth } from '../lib/finance'
 import { dashboardHeadline } from '../lib/headlines'
 import { fmtMoney, isDue, monthKey, monthName } from '../lib/utils'
@@ -15,17 +14,14 @@ import { KpiTiles } from './dashboard/kpiTiles'
 import { MoneyTrend } from './dashboard/moneyTrend'
 import { WhereItWent } from './dashboard/whereItWent'
 import { MarkedCard } from './dashboard/markedCard'
-import { DueSoonCard } from './dashboard/dueSoonCard'
 import { RecentActivity } from './dashboard/recentActivity'
 
 
 export default function Dashboard() {
   const { user } = useAuth()
   const userId = user?.id
-  const { dataVersion, notifySaved } = useQuickAdd()
+  const { dataVersion } = useQuickAdd()
   const [data, setData] = useState(null)
-  const [paying, setPaying] = useState(null)
-  const [payError, setPayError] = useState('')
   const now = useMemo(() => new Date(), [])
 
   useEffect(() => {
@@ -53,15 +49,6 @@ export default function Dashboard() {
     })
     return () => { cancelled = true }
   }, [userId, dataVersion])
-
-  const handlePay = async (item) => {
-    setPaying(item.id)
-    setPayError('')
-    const error = await logRecurringExpense(userId, item)
-    setPaying(null)
-    if (error) setPayError(error)
-    else notifySaved()
-  }
 
   if (!data) return <Loading />
 
@@ -93,7 +80,6 @@ export default function Dashboard() {
           <MarkedCard expenses={data.expenses} now={now} />
         </div>
         <div className="space-y-4 order-1 lg:order-2 min-w-0 motion-stagger lg:flex lg:flex-col lg:[&>*:last-child]:flex-1">
-          <DueSoonCard recurring={data.recurring} now={now} onPay={handlePay} paying={paying} error={payError} />
           <RecentActivity data={data} />
         </div>
       </div>

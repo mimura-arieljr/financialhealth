@@ -55,20 +55,6 @@ export function sortByAttention(items, now) {
     .map(x => x.item)
 }
 
-// Up to 3: due items first, then the soonest other item within 7 days if there is room
-export function dueSoon(items, now) {
-  const sorted = sortByAttention(items, now)
-  const isDueNow = (i) => ['overdue', 'due-today'].includes(recurringStatus(i, now).state)
-  const due = sorted.filter(isDueNow).slice(0, 3)
-  if (due.length >= 3) return due
-  const next = sorted
-    .filter(i => !isDueNow(i))
-    .map(i => ({ i, n: recurringStatus(i, now).nextDue }))
-    .filter(x => daysUntil(x.n, now) <= 7)
-    .sort((a, b) => a.n.localeCompare(b.n))[0]
-  return next ? [...due, next.i] : due
-}
-
 export function weekdayCountInMonth(dayOfWeek, key) {
   const [y, m] = key.split('-').map(Number)
   let count = 0

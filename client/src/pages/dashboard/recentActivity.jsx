@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useIsDesktop } from '../../hooks/useIsDesktop'
 import { buildActivity } from '../../lib/activity'
 import { categoryColorMap, categoryColor } from '../../lib/palette'
 import { fmtDayMonth, fmtMoney } from '../../lib/utils'
@@ -27,7 +28,9 @@ function Amount({ row }) {
   return <span className="tnum text-muted">{fmtMoney(row.amount)}</span>
 }
 
+// Desktop shows more rows so the card fills the column beside Where it went and Marked
 export function RecentActivity({ data }) {
+  const isDesktop = useIsDesktop()
   const [search, setSearch] = useState('')
   const [type, setType] = useState('')
   const colors = categoryColorMap(data.categories)
@@ -35,7 +38,7 @@ export function RecentActivity({ data }) {
   const rows = buildActivity(data)
     .filter(r => !type || r.type === type)
     .filter(r => !q || [r.description, r.note, r.account].some(v => v?.toLowerCase().includes(q)))
-    .slice(0, 5)
+    .slice(0, isDesktop ? 9 : 5)
 
   const controls = (
     <div className="flex items-center gap-2">

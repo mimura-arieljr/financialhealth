@@ -267,10 +267,10 @@ describe('scroll reveal and dashboard columns', () => {
     expect(css).not.toMatch(/:nth-child\(2\) \{ animation-delay/)
   })
 
-  it('ends both dashboard columns level and keeps recent activity compact', () => {
+  it('ends both dashboard columns level; recent activity fills the right column on desktop', () => {
     const cols = classNames(read('pages/dashboard.jsx')).filter(c => c.value.includes('space-y-4 order-'))
     expect(cols).toHaveLength(2)
     for (const c of cols) expect(c.value).toMatch(/lg:\[&>\*:last-child\]:flex-1/)
-    expect(read('pages/dashboard/recentActivity.jsx')).toMatch(/\.slice\(0, 5\)/)
+    expect(read('pages/dashboard/recentActivity.jsx')).toMatch(/\.slice\(0, isDesktop \? 9 : 5\)/)
   })
 })

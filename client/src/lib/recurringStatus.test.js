@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { isDue } from './utils'
-import { recurringStatus, daysUntil, monthlyEquivalent, sortByAttention, dueSoon, weekdayCountInMonth } from './recurringStatus'
+import { recurringStatus, daysUntil, monthlyEquivalent, sortByAttention, weekdayCountInMonth } from './recurringStatus'
 
 const NOW = new Date(2026, 10, 21) // Saturday
 const m = (id, day, last) => ({ id, description: id, frequency: 'monthly', day_of_month: day, last_logged: last, amount: '100.00' })
@@ -49,7 +49,6 @@ describe('recurring helpers', () => {
     expect(monthlyEquivalent({ frequency: 'monthly', amount: '549' })).toBe(549)
   })
   it('sortByAttention', () => expect(sortByAttention([C, D, A, B], NOW).map(i => i.id)).toEqual(['A', 'B', 'C', 'D']))
-  it('dueSoon', () => expect(dueSoon([A, B, C, D, G], NOW).map(i => i.id)).toEqual(['A', 'B', 'G']))
   it('weekdayCountInMonth', () => {
     expect(weekdayCountInMonth(1, '2026-11')).toBe(5)
     expect(weekdayCountInMonth(0, '2026-02')).toBe(4)

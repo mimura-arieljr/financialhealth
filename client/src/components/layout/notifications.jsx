@@ -1,21 +1,15 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { supabase } from '../../lib/supabase'
+import { fetchCached } from '../../lib/cache'
 import { logRecurringExpense } from '../../lib/recurring'
-import { dueNotifications, unreadOf, bellTone } from '../../lib/notifications'
-import { daysUntil } from '../../lib/recurringStatus'
-import { fmtDayMonth, fmtMoney } from '../../lib/utils'
+import { dueNotifications, unreadOf, bellTone, nextUpcoming } from '../../lib/notifications'
 import { useAuth } from '../../hooks/useAuth'
 import { useQuickAdd } from '../../hooks/useQuickAdd'
-import { useModalClose } from '../../hooks/useModalClose'
 import { useNotifications } from '../../hooks/useNotifications'
 import { Modal } from '../ui/modal'
-import { Button } from '../ui/button'
-import { Badge } from '../ui/pill'
-import { EmptyState } from '../ui/emptyState'
-import { ErrorBanner } from '../ui/errorBanner'
 import { BellIcon } from '../ui/icons'
 import { NotificationsContext } from './notificationsContext'
+import { NotificationPanel } from './notificationPanel'
 
 const SEEN_KEY = (userId) => `fundora:seen-notifications:${userId}`
 const DOT = { alert: 'bg-alert', cyan: 'bg-cyan-stroke' }
@@ -28,49 +22,15 @@ function writeSeen(userId, keys) {
   try { localStorage.setItem(SEEN_KEY(userId), JSON.stringify(keys)) } catch { /* storage full or blocked */ }
 }
 
-function statusLine({ status }, now) {
-  if (status.state === 'overdue') return { text: `Overdue · ${fmtDayMonth(status.dueDate)}`, cls: 'text-alert' }
-  if (status.state === 'due-today') return { text: 'Due today', cls: 'text-alert' }
-  const days = daysUntil(status.nextDue, now)
-  return { text: days === 1 ? 'Tomorrow' : `In ${days} days`, cls: 'text-muted' }
-}
-
-function NotificationList({ notes, now, onPay, paying, error }) {
-  const close = useModalClose()
-  return (
-    <>
-      {notes.length === 0 ? (
-        <EmptyState title="You're all caught up" body="No bills due in the next 7 days." className="py-6" />
-      ) : (
-        <div className="space-y-2">
-          {notes.map(note => {
-            const line = statusLine(note, now)
-            return (
-              <div key={note.key} className="bg-sub rounded-row p-3 flex items-center justify-between gap-3">
-                <div className="min-w-0">
-                  <p className={`text-[11px] font-bold ${line.cls}`}>{line.text}</p>
-                  <p className="text-sm font-bold mt-1 truncate">{note.item.description} <span className="font-semibold text-muted tnum">· {fmtMoney(note.item.amount)}</span></p>
-                </div>
-                {note.urgent
-                  ? <Button size="sm" variant="cyan" disabled={paying === note.item.id} onClick={() => onPay(note.item)}>{paying === note.item.id ? 'Paying...' : 'Pay now'}</Button>
-                  : <Badge>Upcoming</Badge>}
-              </div>
-            )
-          })}
-        </div>
-      )}
-      <ErrorBanner message={error} />
-      <Link to="/recurring" viewTransition onClick={close} className="inline-block mt-4 text-xs font-semibold text-cyan-ink hover:underline">View recurring →</Link>
-    </>
-  )
-}
-
 // Loads active recurring bills and owns the notification panel
 export function NotificationsProvider({ children }) {
   const { user } = useAuth()
   const userId = user?.id
   const { dataVersion, notifySaved } = useQuickAdd()
   const [recurring, setRecurring] = useState([])
+  const [accounts, setAccounts] = useState(new Map())
+  // Keys that were unread when the panel opened, marked "new" inside it
+  const [fresh, setFresh] = useState(new Set())
   const [seen, setSeen] = useState(() => readSeen(userId))
   const [isOpen, setIsOpen] = useState(false)
   const [paying, setPaying] = useState(null)
@@ -83,6 +43,10 @@ export function NotificationsProvider({ children }) {
       .select('id, description, amount, frequency, day_of_month, day_of_week, last_logged, category_id, bank_id, credit_card_id')
       .eq('user_id', userId).eq('is_active', true)
       .then(({ data, error }) => { if (!cancelled && !error) setRecurring(data) })
+    Promise.all([fetchCached('banks', userId, 'id, name'), fetchCached('credit_cards', userId, 'id, name')])
+      .then(([banks, cards]) => {
+        if (!cancelled) setAccounts(new Map([...(banks.data || []), ...(cards.data || [])].map(a => [a.id, a.name])))
+      })
     return () => { cancelled = true }
   }, [userId, dataVersion])
 
@@ -91,13 +55,15 @@ export function NotificationsProvider({ children }) {
 
   // Opening marks everything shown as read
   const noteKeys = notes.map(n => n.key).join('|')
+  const unreadKeys = unread.map(n => n.key).join('|')
   const openPanel = useCallback(() => {
     const keys = noteKeys ? noteKeys.split('|') : []
+    setFresh(new Set(unreadKeys ? unreadKeys.split('|') : []))
     setSeen(keys)
     writeSeen(userId, keys)
     setPayError('')
     setIsOpen(true)
-  }, [noteKeys, userId])
+  }, [noteKeys, unreadKeys, userId])
 
   const handlePay = async (item) => {
     setPaying(item.id)
@@ -115,7 +81,8 @@ export function NotificationsProvider({ children }) {
       {children}
       {isOpen && (
         <Modal title="Notifications" onClose={() => setIsOpen(false)}>
-          <NotificationList notes={notes} now={new Date()} onPay={handlePay} paying={paying} error={payError} />
+          <NotificationPanel notes={notes} now={new Date()} fresh={fresh} accounts={accounts}
+            nextUp={nextUpcoming(recurring, new Date())} onPay={handlePay} paying={paying} error={payError} />
         </Modal>
       )}
     </NotificationsContext.Provider>

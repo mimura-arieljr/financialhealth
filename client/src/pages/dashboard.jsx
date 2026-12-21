@@ -22,7 +22,7 @@ import { RecentActivity } from './dashboard/recentActivity'
 export default function Dashboard() {
   const { user } = useAuth()
   const userId = user?.id
-  const { openQuickAdd, dataVersion, notifySaved } = useQuickAdd()
+  const { dataVersion, notifySaved } = useQuickAdd()
   const [data, setData] = useState(null)
   const [paying, setPaying] = useState(null)
   const [payError, setPayError] = useState('')
@@ -82,7 +82,7 @@ export default function Dashboard() {
       />
 
       <div className="grid lg:grid-cols-[1.05fr_1fr_1.1fr] gap-4 motion-stagger">
-        <BalanceCard data={data} now={now} onAddExpense={() => openQuickAdd('expense')} onTransfer={() => openQuickAdd('transfer')} />
+        <BalanceCard data={data} now={now} />
         <KpiTiles data={data} now={now} />
         <MoneyTrend data={data} now={now} />
       </div>

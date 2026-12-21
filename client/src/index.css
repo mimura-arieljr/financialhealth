@@ -95,6 +95,9 @@ body {
 @keyframes rise { from { opacity: 0; transform: translateY(28px); } }
 @keyframes pop { 0% { opacity: 0; transform: scale(0.4); } 60% { transform: scale(1.15); } 100% { opacity: 1; transform: scale(1); } }
 @keyframes rail-in { from { opacity: 0; transform: translateY(-14px) scale(0.7); } }
+@keyframes rail-out { to { opacity: 0; transform: translateY(-14px) scale(0.7); } }
+@keyframes rail-grow { from { grid-template-rows: 0fr; } to { grid-template-rows: 1fr; } }
+@keyframes rail-shrink { from { grid-template-rows: 1fr; } to { grid-template-rows: 0fr; } }
 
 .motion-fade-in { animation: fade-in 320ms ease-out both; }
 .motion-fade-out { animation: fade-out 260ms ease-in both; }
@@ -105,7 +108,11 @@ body {
   .motion-panel-out { animation: dialog-out 260ms ease-in both; }
 }
 .motion-pop { animation: pop 520ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
-.motion-rail-in { animation: rail-in 360ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+/* QuickRail sets the rail durations and delays inline from motion.js */
+.motion-rail-in { animation: rail-in 560ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.motion-rail-out { animation: rail-out 420ms cubic-bezier(0.65, 0, 0.35, 1) both; }
+.motion-rail-grow { animation: rail-grow 560ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.motion-rail-shrink { animation: rail-shrink 420ms cubic-bezier(0.65, 0, 0.35, 1) both; }
 
 /* Direct children rise in as they scroll into view (useScrollReveal sets data-revealed and the delay) */
 .reveal-ready .motion-stagger > :not([role="dialog"]):not([data-revealed]) { opacity: 0; }
@@ -113,5 +120,6 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .motion-panel-in, .motion-rail-in, .motion-pop, .motion-stagger > [data-revealed] { animation-name: fade-in; }
-  .motion-panel-out { animation-name: fade-out; }
+  .motion-panel-out, .motion-rail-out { animation-name: fade-out; }
+  .motion-rail-grow, .motion-rail-shrink { animation: none; }
 }

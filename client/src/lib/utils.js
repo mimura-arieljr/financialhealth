@@ -6,11 +6,13 @@ const MONTHS_SHORT = MONTHS.map(m => m.slice(0, 3))
 export const fmt = (n) => Number(n).toLocaleString('en-PH', { minimumFractionDigits: 2 })
 
 // Two decimals with sign: "₱1,240.50", "−₱1,240.00", "+₱42,000.00" with { sign: true }
-export const fmtMoney = (n, { sign = false } = {}) => {
-  const cents = Math.round(Number(n) * 100) || 0
-  const body = `₱${(Math.abs(cents) / 100).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
-  if (cents < 0) return `${MINUS}${body}`
-  if (cents > 0 && sign) return `+${body}`
+// - { whole: true } rounds to the peso: "₱84,899"
+export const fmtMoney = (n, { sign = false, whole = false } = {}) => {
+  const digits = whole ? 0 : 2
+  const units = Math.round(Number(n) * 10 ** digits) || 0
+  const body = `₱${(Math.abs(units) / 10 ** digits).toLocaleString('en-PH', { minimumFractionDigits: digits, maximumFractionDigits: digits })}`
+  if (units < 0) return `${MINUS}${body}`
+  if (units > 0 && sign) return `+${body}`
   return body
 }
 

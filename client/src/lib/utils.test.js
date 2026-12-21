@@ -70,6 +70,12 @@ describe('fmtMoney', () => {
   it('plus sign on request', () => expect(fmtMoney('42000', { sign: true })).toBe('+₱42,000.00'))
   it('no sign on zero', () => expect(fmtMoney(0, { sign: true })).toBe('₱0.00'))
   it('rounds to cents', () => expect(fmtMoney(1.239)).toBe('₱1.24'))
+  it('whole pesos on request', () => {
+    expect(fmtMoney(84899.15, { whole: true })).toBe('₱84,899')
+    expect(fmtMoney(222658.5, { whole: true, sign: true })).toBe('+₱222,659')
+    expect(fmtMoney(-1240.6, { whole: true })).toBe('\u2212₱1,241')
+    expect(fmtMoney(-0.4, { whole: true, sign: true })).toBe('₱0')
+  })
 })
 
 describe('ordinal', () => {

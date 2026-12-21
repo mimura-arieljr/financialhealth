@@ -10,7 +10,7 @@ const tabCls = (active) => `flex flex-col items-center gap-0.5 w-14 py-1 text-[1
 function Tab({ to, end, icon, label }) {
   const Icon = icon
   return (
-    <NavLink to={to} end={end} className={({ isActive }) => tabCls(isActive)}>
+    <NavLink to={to} end={end} viewTransition className={({ isActive }) => tabCls(isActive)}>
       <Icon className="w-5 h-5" />{label}
     </NavLink>
   )
@@ -28,7 +28,7 @@ export function BottomBar({ onSignOut }) {
 
   return (
     <>
-      <nav aria-label="Main" className="lg:hidden fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 bg-ink rounded-full flex items-center justify-around px-2 py-1.5 shadow-[0_10px_30px_rgba(14,17,22,0.25)]">
+      <nav aria-label="Main" className="lg:hidden [view-transition-name:bottom-bar] fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 bg-ink rounded-full flex items-center justify-around px-2 py-1.5 shadow-[0_10px_30px_rgba(14,17,22,0.25)]">
         <Tab to="/" end icon={HomeIcon} label="Home" />
         <Tab to="/expenses" icon={ListIcon} label="Expenses" />
         <button type="button" aria-label="Add" onClick={() => setSheet({ type: 'add', path: pathname })}

@@ -33,6 +33,6 @@ export function SheetItem({ icon, label, to, onClick }) {
       {label}
     </>
   )
-  if (to) return <Link to={to} onClick={onClick} className={cls}>{body}</Link>
+  if (to) return <Link to={to} viewTransition onClick={onClick} className={cls}>{body}</Link>
   return <button type="button" onClick={onClick} className={cls}>{body}</button>
 }

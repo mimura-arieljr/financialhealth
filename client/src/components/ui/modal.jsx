@@ -1,10 +1,13 @@
 import { useEffect, useMemo, useRef } from 'react'
+import { createPortal } from 'react-dom'
 import { useExitAnimation } from '../../hooks/useExitAnimation'
 import { IconButton } from './button'
 import { CloseIcon } from './icons'
 import { ModalContext } from './motion'
 
 // Centred dialog on desktop, bottom sheet on mobile; animates in and out
+// - Portaled to body so it stacks above the shell (main is its own layer for page transitions)
+// - Later modals land later in body, so a confirm stays above the modal that opened it
 export function Modal({ title, onClose, children }) {
   const { closing, close } = useExitAnimation(onClose)
   const ctx = useMemo(() => ({ close }), [close])
@@ -25,7 +28,7 @@ export function Modal({ title, onClose, children }) {
     }
   }, [close])
 
-  return (
+  return createPortal(
     <ModalContext.Provider value={ctx}>
       <div ref={root} className="fixed inset-0 z-50 flex items-end lg:items-center justify-center lg:px-4" role="dialog" aria-modal="true" aria-label={title}>
         <div className={`absolute inset-0 bg-ink/40 backdrop-blur-[2px] ${closing ? 'motion-fade-out' : 'motion-fade-in'}`} onClick={close} />
@@ -38,6 +41,7 @@ export function Modal({ title, onClose, children }) {
           {children}
         </div>
       </div>
-    </ModalContext.Provider>
+    </ModalContext.Provider>,
+    document.body,
   )
 }

@@ -1,4 +1,5 @@
-import { Link, NavLink } from 'react-router-dom'
+import { useLayoutEffect, useRef } from 'react'
+import { Link, NavLink, useLocation } from 'react-router-dom'
 import { SparkleIcon, GearIcon } from '../ui/icons'
 import { ShellSlotTarget } from './shellSlot'
 
@@ -13,6 +14,32 @@ const TABS = [
 
 const ROUND = 'w-10 h-10 rounded-full grid place-items-center shrink-0 transition-colors'
 
+// Moves the dark highlight under the active tab; it slides on navigation and jumps on resize
+function useTabHighlight(navRef, pillRef) {
+  const { pathname } = useLocation()
+  useLayoutEffect(() => {
+    const nav = navRef.current
+    const pill = pillRef.current
+    if (!nav || !pill) return
+    const place = (slide) => {
+      const active = nav.querySelector('[aria-current="page"]')
+      const wasShown = pill.dataset.shown === 'true'
+      pill.style.transitionDuration = slide && wasShown ? '' : '0ms'
+      if (active) {
+        pill.style.transform = `translateX(${active.offsetLeft}px)`
+        pill.style.width = `${active.offsetWidth}px`
+      }
+      pill.style.opacity = active ? '1' : '0'
+      pill.dataset.shown = String(Boolean(active))
+    }
+    place(true)
+    const jump = () => place(false)
+    window.addEventListener('resize', jump)
+    document.fonts?.ready.then(jump)
+    return () => window.removeEventListener('resize', jump)
+  }, [navRef, pillRef, pathname])
+}
+
 export function LogoPill() {
   return (
     <Link to="/" className="inline-flex items-center gap-2 bg-card rounded-full pl-1.5 pr-4 max-[379px]:pr-1.5 h-11 font-bold text-[15px] tracking-tight shrink-0">
@@ -25,25 +52,30 @@ export function LogoPill() {
 }
 
 export function TopBar({ email }) {
+  const navRef = useRef(null)
+  const pillRef = useRef(null)
+  useTabHighlight(navRef, pillRef)
+
   return (
     <header className="max-w-shell mx-auto px-4 lg:px-6 pt-[calc(0.75rem+env(safe-area-inset-top))] lg:pt-5 pb-4 lg:pb-6 flex items-center justify-between gap-3">
       <LogoPill />
 
-      <nav aria-label="Main" className="hidden lg:flex bg-card rounded-full p-1.5 gap-0.5">
+      <nav ref={navRef} aria-label="Main" className="hidden lg:flex relative bg-card rounded-full p-1.5 gap-0.5">
+        <span ref={pillRef} aria-hidden="true" className="absolute left-0 top-1.5 bottom-1.5 rounded-full bg-ink opacity-0 transition-[transform,width,opacity] duration-500 ease-[cubic-bezier(0.65,0,0.35,1)] motion-reduce:transition-none" />
         {TABS.map(t => (
-          <NavLink key={t.to} to={t.to} end={t.end}
-            className={({ isActive }) => `px-4 h-9 inline-flex items-center rounded-full text-sm font-medium transition-colors ${isActive ? 'bg-ink text-white' : 'text-[#4B5563] hover:text-ink hover:bg-sub'}`}>
+          <NavLink key={t.to} to={t.to} end={t.end} viewTransition
+            className={({ isActive }) => `relative px-4 h-9 inline-flex items-center rounded-full text-sm font-medium transition-colors duration-500 ${isActive ? 'text-white' : 'text-[#4B5563] hover:text-ink hover:bg-sub'}`}>
             {t.label}
           </NavLink>
         ))}
       </nav>
 
       <div className="hidden lg:flex items-center gap-2 min-w-0">
-        <NavLink to="/ai" aria-label="AI Chat" title="AI Chat"
+        <NavLink to="/ai" viewTransition aria-label="AI Chat" title="AI Chat"
           className={({ isActive }) => `${ROUND} bg-ink text-cyan ${isActive ? 'ring-2 ring-cyan-ink ring-offset-2 ring-offset-canvas' : 'hover:bg-ink/85'}`}>
           <SparkleIcon className="w-5 h-5" />
         </NavLink>
-        <NavLink to="/settings" aria-label="Settings" title="Settings"
+        <NavLink to="/settings" viewTransition aria-label="Settings" title="Settings"
           className={({ isActive }) => `${ROUND} ${isActive ? 'bg-ink text-white' : 'bg-card hover:bg-sub'}`}>
           <GearIcon className="w-5 h-5" />
         </NavLink>

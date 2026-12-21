@@ -28,7 +28,7 @@ export default function Layout() {
           <TopBar email={user?.email} />
           <div className="max-w-shell mx-auto px-4 lg:px-6 flex gap-5 pb-28 lg:pb-12">
             <QuickRail onSignOut={handleSignOut} />
-            <main ref={mainRef} className="flex-1 min-w-0">
+            <main ref={mainRef} className="flex-1 min-w-0 [view-transition-name:page]">
               <Outlet />
             </main>
           </div>

@@ -77,3 +77,43 @@ export function categoryTotals(expenses, categories, key) {
     .filter(c => c.value > 0)
     .sort((a, b) => b.value - a.value)
 }
+
+// Middle value; mean of the two middle values for an even count
+export function median(values) {
+  if (values.length === 0) return 0
+  const s = [...values].sort((a, b) => a - b)
+  const mid = Math.floor(s.length / 2)
+  return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2
+}
+
+// Full months before now, skipping any before the first logged row (oldest first)
+function historyKeys({ revenues, expenses }, now, size) {
+  const dated = [...revenues, ...expenses].map(r => r.date).filter(Boolean)
+  if (dated.length === 0) return []
+  const first = dated.reduce((a, b) => (a < b ? a : b)).slice(0, 7)
+  const current = monthKey(now)
+  return Array.from({ length: size }, (_, i) => shiftMonth(current, i - size)).filter(k => k >= first)
+}
+
+// A normal month: medians of monthly income and spending; null under 3 full months
+export function typicalMonth({ revenues, expenses }, now, size = 6) {
+  const keys = historyKeys({ revenues, expenses }, now, size)
+  if (keys.length < 3) return null
+  const income = median(keys.map(k => sumInMonth(revenues, k)))
+  const spending = median(keys.map(k => sumInMonth(expenses, k)))
+  const savings = income - spending
+  return { keys, income, spending, savings, rate: income > 0 ? Math.round((savings / income) * 100) : null }
+}
+
+// Starting balances + revenues - all expenses up to asOf
+// - Card charges count settled or not, so this equals banks minus unpaid cards
+// - Transfers between own banks cancel out
+export function netCashAsOf({ banks, revenues, expenses }, asOf) {
+  const upTo = (r) => r.date && (!asOf || r.date <= asOf)
+  return sum(banks.map(b => ({ amount: b.initial_balance }))) + sum(revenues.filter(upTo)) - sum(expenses.filter(upTo))
+}
+
+// Cash after each of the next `count` months at a steady monthly saving
+export function projectCash(start, monthlySavings, fromKey, count = 12) {
+  return Array.from({ length: count }, (_, i) => ({ key: shiftMonth(fromKey, i + 1), cash: start + (i + 1) * monthlySavings }))
+}

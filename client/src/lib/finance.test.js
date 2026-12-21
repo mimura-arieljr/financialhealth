@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { sumInMonth, compareMonth, computeBankBalances, bankMonthFlow, cardDebt, categoryTotals, isUnpaid } from './finance'
+import { sumInMonth, compareMonth, computeBankBalances, bankMonthFlow, cardDebt, categoryTotals, isUnpaid, median, typicalMonth, netCashAsOf, projectCash } from './finance'
 
 const NOW = new Date(2026, 10, 21)
 const rows = [
@@ -88,4 +88,81 @@ describe('isUnpaid', () => {
   it('unsettled card charge', () => expect(isUnpaid({ credit_card_id: 'c', is_card_settled: false })).toBe(true))
   it('settled card charge', () => expect(isUnpaid({ credit_card_id: 'c', is_card_settled: true })).toBe(false))
   it('cash counts as paid', () => expect(isUnpaid({ credit_card_id: null, is_card_settled: false })).toBe(false))
+})
+
+// Typical month fixture: Jun to Nov full months, December is the current month
+const DEC = new Date(2026, 11, 21)
+const tmExpenses = [
+  { description: 'Food', amount: 100, date: '2026-06-10' },
+  { description: 'Food', amount: '200', date: '2026-07-10' },
+  { description: 'Food', amount: 300, date: '2026-08-10' },
+  { description: 'Food', amount: 400, date: '2026-09-10' },
+  { description: 'MacBook', amount: 700, date: '2026-10-26' },
+  { description: 'Condo Rent', amount: 300, date: '2026-10-11' },
+  { description: 'Food', amount: 500, date: '2026-11-10' },
+  { description: 'Gift', amount: 9999, date: '2026-12-05' },
+  { description: 'No date', amount: 5, date: null },
+]
+const tmRevenues = [
+  { description: 'Salary', amount: 1000, date: '2026-06-15' },
+  { description: 'Salary', amount: '1000', date: '2026-07-15' },
+  { description: 'Salary', amount: 1000, date: '2026-08-15' },
+  { description: 'Salary', amount: 1000, date: '2026-09-15' },
+  { description: 'Salary', amount: 1000, date: '2026-10-15' },
+  { description: 'Backpay', amount: 3000, date: '2026-11-19' },
+]
+
+describe('median', () => {
+  it('odd, even and empty', () => {
+    expect(median([3, 1, 2])).toBe(2)
+    expect(median([4, 1, 3, 2])).toBe(2.5)
+    expect(median([])).toBe(0)
+  })
+})
+
+describe('typicalMonth', () => {
+  it('medians of the last 6 full months', () => {
+    expect(typicalMonth({ revenues: tmRevenues, expenses: tmExpenses }, DEC)).toEqual({
+      keys: ['2026-06', '2026-07', '2026-08', '2026-09', '2026-10', '2026-11'],
+      income: 1000, spending: 350, savings: 650, rate: 65,
+    })
+  })
+  it('skips months before the first logged row', () => {
+    const from = (rows) => rows.filter(r => r.date >= '2026-09-01')
+    expect(typicalMonth({ revenues: from(tmRevenues), expenses: from(tmExpenses) }, DEC).keys).toEqual(['2026-09', '2026-10', '2026-11'])
+  })
+  it('null under 3 full months', () => {
+    const from = (rows) => rows.filter(r => r.date >= '2026-10-01')
+    expect(typicalMonth({ revenues: from(tmRevenues), expenses: from(tmExpenses) }, DEC)).toBeNull()
+  })
+  it('rate null with no income', () => {
+    expect(typicalMonth({ revenues: [], expenses: tmExpenses }, DEC).rate).toBeNull()
+  })
+})
+
+describe('netCashAsOf', () => {
+  const banks = [{ id: 'a', initial_balance: '1000' }, { id: 'b', initial_balance: 500 }]
+  const rev = [{ amount: 300, date: '2026-11-05', bank_id: 'a' }, { amount: 50, date: '2026-12-02', bank_id: 'b' }]
+  const exp = [
+    { amount: 100, date: '2026-11-10', bank_id: 'a', credit_card_id: null, is_card_settled: null },
+    { amount: 40, date: '2026-11-12', bank_id: 'a', credit_card_id: 'c', is_card_settled: true },
+    { amount: 60, date: '2026-11-20', bank_id: 'b', credit_card_id: 'c', is_card_settled: false },
+  ]
+  const transfers = [{ amount: 200, date: '2026-11-15', from_bank_id: 'a', to_bank_id: 'b' }]
+  const data = { banks, revenues: rev, expenses: exp, transfers }
+  it('equals bank balances minus unpaid card charges today', () => {
+    const banksTotal = computeBankBalances(data).reduce((s, b) => s + b.balance, 0)
+    expect(netCashAsOf(data)).toBe(banksTotal - cardDebt(exp).total)
+    expect(netCashAsOf(data)).toBe(1650)
+  })
+  it('stops at asOf', () => expect(netCashAsOf(data, '2026-11-30')).toBe(1600))
+})
+
+describe('projectCash', () => {
+  it('adds savings each month after fromKey', () => {
+    expect(projectCash(1000, 100, '2026-12', 3)).toEqual([
+      { key: '2027-01', cash: 1100 }, { key: '2027-02', cash: 1200 }, { key: '2027-03', cash: 1300 },
+    ])
+  })
+  it('defaults to 12 months', () => expect(projectCash(0, -10, '2026-12')).toHaveLength(12))
 })

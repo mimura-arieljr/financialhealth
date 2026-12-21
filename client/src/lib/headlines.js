@@ -47,8 +47,10 @@ export function recurringHeadline({ activeCount, monthlyTotal, dueCount }) {
   return h(`${activeCount} active, about `, `${fmtMoney(monthlyTotal)} a month`, `. ${due}`)
 }
 
-export function analyticsHeadline({ savingsRate }) {
-  if (savingsRate === null || savingsRate === undefined) return h('Log a few full months of income and spending to see your typical month.')
+export function analyticsHeadline({ savingsRate, hasHistory = false }) {
+  if (savingsRate === null || savingsRate === undefined) {
+    return h(hasHistory ? 'No income logged in your typical month.' : 'Log a few full months of income and spending to see your typical month.')
+  }
   if (savingsRate < 0) return h('In a typical month you spend more than you earn.')
   const band = savingsRate >= 30 ? 'well above'
     : savingsRate > 20 ? 'above'

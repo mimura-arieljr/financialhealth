@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { sumInMonth, compareMonth, computeBankBalances, bankMonthFlow, cardDebt, categoryTotals, isUnpaid, median, typicalMonth, netCashAsOf, projectCash, leftOutMonths, runOutMonth } from './finance'
+import { sumInMonth, compareMonth, computeBankBalances, bankMonthFlow, cardDebt, categoryTotals, isUnpaid, median, typicalMonth, netCashAsOf, projectCash, leftOutMonths, runOutMonth, monthsOfCover } from './finance'
 
 const NOW = new Date(2026, 10, 21)
 const rows = [
@@ -200,5 +200,20 @@ describe('runOutMonth', () => {
   })
   it('null when cash lasts the 12 months', () => {
     expect(runOutMonth(5000, -100, '2026-12')).toBeNull()
+  })
+})
+
+describe('monthsOfCover', () => {
+  it('net cash over typical spending, one decimal', () => expect(monthsOfCover(709283.3, 118194.475)).toBe('6.0'))
+  it('0 when net cash is at or below zero', () => expect(monthsOfCover(-500, 100)).toBe('0'))
+  it('null with no spending', () => expect(monthsOfCover(500, 0)).toBeNull())
+})
+
+describe('leftOutMonths labels', () => {
+  it('names an item with no description', () => {
+    const exp = [...tmExpenses, { description: null, amount: 800, date: '2026-11-03' }]
+    const typical = typicalMonth({ revenues: tmRevenues, expenses: tmExpenses }, DEC)
+    const nov = leftOutMonths({ revenues: tmRevenues, expenses: exp }, typical, []).find(o => o.key === '2026-11' && o.kind === 'spending')
+    expect(nov.items[0]).toEqual({ description: 'No description', amount: 800 })
   })
 })

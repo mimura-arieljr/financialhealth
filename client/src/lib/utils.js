@@ -110,20 +110,6 @@ export function getLast12Months() {
   })
 }
 
-export function getCurrentYear() {
-  return new Date().getFullYear()
-}
-
-export function getMonthsOfYear(year) {
-  return Array.from({ length: 12 }, (_, i) => {
-    const d = new Date(year, i, 1)
-    return {
-      key: monthKey(d),
-      label: d.toLocaleString('en-PH', { month: 'short' })
-    }
-  })
-}
-
 export function ordinal(n) {
   const teen = n % 100 >= 11 && n % 100 <= 13
   const suffix = teen ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th')

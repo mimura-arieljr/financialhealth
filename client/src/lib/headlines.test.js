@@ -79,5 +79,8 @@ describe('analytics', () => {
     expect(a(-15)).toBe('In a typical month you spend more than you earn.')
     expect(a(null)).toBe('Log a few full months of income and spending to see your typical month.')
   })
+  it('history but no income', () => {
+    expect(t(analyticsHeadline({ savingsRate: null, hasHistory: true }))).toBe('No income logged in your typical month.')
+  })
   it('bold rate', () => expect(analyticsHeadline({ savingsRate: 56 }).strong).toBe('56%'))
 })

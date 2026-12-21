@@ -4,7 +4,7 @@ import { fetchCached } from '../lib/cache'
 import { useAuth } from '../hooks/useAuth'
 import { useQuickAdd } from '../hooks/useQuickAdd'
 import { analyticsHeadline } from '../lib/headlines'
-import { typicalMonth, netCashAsOf, projectCash, leftOutMonths, runOutMonth } from '../lib/finance'
+import { typicalMonth, netCashAsOf, projectCash, leftOutMonths, runOutMonth, monthsOfCover } from '../lib/finance'
 import { fmtMoney, fmtShort, getLast12Months, monthKey, monthName, monthShort, monthLabel, daysInMonth } from '../lib/utils'
 import { Card, Panel } from '../components/ui/card'
 import { Chip } from '../components/ui/pill'
@@ -79,7 +79,7 @@ export default function Analytics() {
   const projection = typical ? projectCash(cashNow, typical.savings, currentMonth) : []
   const cashEnd = projection.at(-1)
   const runsOut = typical ? runOutMonth(cashNow, typical.savings, currentMonth) : null
-  const cover = typical?.spending > 0 ? (cashNow / typical.spending).toFixed(1) : null
+  const cover = typical ? monthsOfCover(cashNow, typical.spending) : null
   const cashBars = typical ? [
     ...typical.keys.map(key => ({ month: barLabel(key), Cash: netCashAsOf({ banks, revenues, expenses }, `${key}-${daysInMonth(key)}`), kind: 'actual' })),
     { month: barLabel(currentMonth), Cash: cashNow, kind: 'now' },
@@ -96,7 +96,7 @@ export default function Analytics() {
     <div className="motion-stagger">
       <PageHeader
         title="Analytics"
-        headline={analyticsHeadline({ savingsRate })}
+        headline={analyticsHeadline({ savingsRate, hasHistory: Boolean(typical) })}
         chips={<>
           {typical && <Chip dot={typical.savings < 0 ? 'alert' : 'cyan'}>Saving {fmtShort(typical.savings)} in a typical month</Chip>}
           {cashEnd && <Chip dot={cashEnd.cash < 0 ? 'alert' : 'cyan'}>Net cash in 12 months {fmtShort(cashEnd.cash)}</Chip>}
@@ -119,16 +119,16 @@ export default function Analytics() {
                 </div>
               </Ring>
               <div className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs">
-                <span><span className="font-bold tnum">{fmtMoney(typical.income)}</span> <span className="text-muted">in</span></span>
-                <span><span className="font-bold tnum">{fmtMoney(typical.spending)}</span> <span className="text-muted">out</span></span>
-                <span><span className={`font-bold tnum ${typical.savings < 0 ? 'text-alert' : ''}`}>{fmtMoney(typical.savings)}</span> <span className="text-muted">saved</span></span>
+                <span><span className="text-muted">In</span> <span className="font-bold tnum">{fmtMoney(typical.income)}</span></span>
+                <span><span className="text-muted">Out</span> <span className="font-bold tnum">{fmtMoney(typical.spending)}</span></span>
+                <span><span className="text-muted">Saves</span> <span className={`font-bold tnum ${typical.savings < 0 ? 'text-alert' : ''}`}>{fmtMoney(typical.savings)}</span></span>
               </div>
               <p className="text-[11px] text-faint">Black tick marks the 20% target</p>
             </div>
           )}
         </Card>
 
-        <Card title="Cash projection" subtitle="Net cash (banks minus unpaid cards) at your typical month"
+        <Card title="Cash projection" subtitle="Net cash (banks minus unpaid cards) if every month is typical"
           action={typical && <ChartLegend items={[{ name: 'Actual', color: INK }, { name: 'Now', color: CYAN }, { name: 'Projected', className: 'hatch' }]} />}>
           {!typical ? (
             <EmptyState title="Not enough history yet" body="The projection starts once Fundora has 3 full months of history." />

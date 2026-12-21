@@ -133,7 +133,7 @@ export function leftOutMonths({ revenues, expenses }, typical, recurringDescript
       if (total <= k.typical * threshold) continue
       const items = k.rows
         .filter(r => r.date?.slice(0, 7) === key && k.keep(r))
-        .map(r => ({ description: r.description, amount: Number(r.amount) }))
+        .map(r => ({ description: r.description || 'No description', amount: Number(r.amount) }))
         .sort((a, b) => b.amount - a.amount)
         .slice(0, 3)
       out.push({ key, kind: k.kind, total, above: total - k.typical, items })
@@ -146,4 +146,10 @@ export function leftOutMonths({ revenues, expenses }, typical, recurringDescript
 export function runOutMonth(start, monthlySavings, fromKey, count = 12) {
   if (start < 0 || monthlySavings >= 0) return null
   return projectCash(start, monthlySavings, fromKey, count).find(p => p.cash < 0)?.key ?? null
+}
+
+// Months net cash would last at typical spending; '0' when none left, null with no spending
+export function monthsOfCover(cash, spending) {
+  if (!(spending > 0)) return null
+  return cash <= 0 ? '0' : (cash / spending).toFixed(1)
 }

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { sumInMonth, compareMonth, computeBankBalances, bankMonthFlow, cardDebt, categoryTotals, isUnpaid, median, typicalMonth, netCashAsOf, projectCash, leftOutMonths } from './finance'
+import { sumInMonth, compareMonth, computeBankBalances, bankMonthFlow, cardDebt, categoryTotals, isUnpaid, median, typicalMonth, netCashAsOf, projectCash, leftOutMonths, runOutMonth } from './finance'
 
 const NOW = new Date(2026, 10, 21)
 const rows = [
@@ -188,5 +188,17 @@ describe('leftOutMonths', () => {
   })
   it('empty when nothing is above the threshold', () => {
     expect(leftOutMonths(data, { ...typical, income: 1e9, spending: 1e9 }, [])).toEqual([])
+  })
+})
+
+describe('runOutMonth', () => {
+  it('first month below zero when savings are negative', () => {
+    expect(runOutMonth(250, -100, '2026-12')).toBe('2027-03')
+  })
+  it('null when already below zero but recovering', () => {
+    expect(runOutMonth(-500, 100, '2026-12')).toBeNull()
+  })
+  it('null when cash lasts the 12 months', () => {
+    expect(runOutMonth(5000, -100, '2026-12')).toBeNull()
   })
 })

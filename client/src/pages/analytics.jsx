@@ -4,7 +4,7 @@ import { fetchCached } from '../lib/cache'
 import { useAuth } from '../hooks/useAuth'
 import { useQuickAdd } from '../hooks/useQuickAdd'
 import { analyticsHeadline } from '../lib/headlines'
-import { typicalMonth, netCashAsOf, projectCash, leftOutMonths } from '../lib/finance'
+import { typicalMonth, netCashAsOf, projectCash, leftOutMonths, runOutMonth } from '../lib/finance'
 import { fmtMoney, fmtShort, getLast12Months, monthKey, monthName, monthShort, monthLabel, daysInMonth } from '../lib/utils'
 import { Card, Panel } from '../components/ui/card'
 import { Chip } from '../components/ui/pill'
@@ -78,7 +78,7 @@ export default function Analytics() {
   const cashNow = netCashAsOf({ banks, revenues, expenses })
   const projection = typical ? projectCash(cashNow, typical.savings, currentMonth) : []
   const cashEnd = projection.at(-1)
-  const runsOut = projection.find(p => p.cash < 0)
+  const runsOut = typical ? runOutMonth(cashNow, typical.savings, currentMonth) : null
   const cover = typical?.spending > 0 ? (cashNow / typical.spending).toFixed(1) : null
   const cashBars = typical ? [
     ...typical.keys.map(key => ({ month: barLabel(key), Cash: netCashAsOf({ banks, revenues, expenses }, `${key}-${daysInMonth(key)}`), kind: 'actual' })),
@@ -140,7 +140,7 @@ export default function Analytics() {
                 {' · '}<span className="font-semibold text-ink tnum">{fmtMoney(typical.savings, { sign: true })}</span> a month
                 {cover !== null && <> · <span className="font-semibold text-ink tnum">{cover}</span> months of cover</>}
               </p>
-              {runsOut && <p className="text-xs font-semibold text-alert mt-1">Cash runs out in {monthLabel(runsOut.key)} at this rate</p>}
+              {runsOut && <p className="text-xs font-semibold text-alert mt-1">Cash runs out in {monthLabel(runsOut)} at this rate</p>}
               <div className="mt-3">
                 <BarSeries data={cashBars} xKey="month" height={190}
                   bars={[{ key: 'Cash', name: 'Net cash' }]}

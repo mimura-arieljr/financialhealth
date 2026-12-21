@@ -141,3 +141,9 @@ export function leftOutMonths({ revenues, expenses }, typical, recurringDescript
   }
   return out
 }
+
+// Month cash first drops below zero; only when it starts at or above zero and is falling
+export function runOutMonth(start, monthlySavings, fromKey, count = 12) {
+  if (start < 0 || monthlySavings >= 0) return null
+  return projectCash(start, monthlySavings, fromKey, count).find(p => p.cash < 0)?.key ?? null
+}

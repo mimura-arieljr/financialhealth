@@ -70,14 +70,14 @@ describe('recurring', () => {
 })
 
 describe('analytics', () => {
-  const a = (r) => t(analyticsHeadline({ savingsRate: r, monthName: 'November' }))
+  const a = (r) => t(analyticsHeadline({ savingsRate: r }))
   it('bands', () => {
-    expect(a(56)).toBe("You're saving 56% of your income in November, well above the 20% target.")
-    expect(a(25)).toBe("You're saving 25% of your income in November, above the 20% target.")
-    expect(a(20)).toBe("You're saving 20% of your income in November, right at the 20% target.")
-    expect(a(8)).toBe("You're saving 8% of your income in November, below the 20% target.")
-    expect(a(-15)).toBe("You're spending more than you earn in November.")
-    expect(a(null)).toBe('No income logged yet this month.')
+    expect(a(56)).toBe('In a typical month you save 56% of your income, well above the 20% target.')
+    expect(a(25)).toBe('In a typical month you save 25% of your income, above the 20% target.')
+    expect(a(20)).toBe('In a typical month you save 20% of your income, right at the 20% target.')
+    expect(a(8)).toBe('In a typical month you save 8% of your income, below the 20% target.')
+    expect(a(-15)).toBe('In a typical month you spend more than you earn.')
+    expect(a(null)).toBe('Log a few full months of income and spending to see your typical month.')
   })
-  it('bold rate', () => expect(analyticsHeadline({ savingsRate: 56, monthName: 'November' }).strong).toBe('56%'))
+  it('bold rate', () => expect(analyticsHeadline({ savingsRate: 56 }).strong).toBe('56%'))
 })

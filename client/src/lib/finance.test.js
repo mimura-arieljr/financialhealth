@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { sumInMonth, compareMonth, computeBankBalances, bankMonthFlow, cardDebt, categoryTotals, isUnpaid, median, typicalMonth, netCashAsOf, projectCash } from './finance'
+import { sumInMonth, compareMonth, computeBankBalances, bankMonthFlow, cardDebt, categoryTotals, isUnpaid, median, typicalMonth, netCashAsOf, projectCash, leftOutMonths } from './finance'
 
 const NOW = new Date(2026, 10, 21)
 const rows = [
@@ -165,4 +165,28 @@ describe('projectCash', () => {
     ])
   })
   it('defaults to 12 months', () => expect(projectCash(0, -10, '2026-12')).toHaveLength(12))
+})
+
+describe('leftOutMonths', () => {
+  const data = { revenues: tmRevenues, expenses: tmExpenses }
+  const typical = typicalMonth(data, DEC)
+  const out = leftOutMonths(data, typical, ['condo rent '])
+  it('lists months over 25% above typical', () => {
+    expect(out.map(o => [o.key, o.kind, o.total, o.above])).toEqual([
+      ['2026-10', 'spending', 1000, 650],
+      ['2026-11', 'income', 3000, 2000],
+      ['2026-11', 'spending', 500, 150],
+    ])
+  })
+  it('skips recurring items, case and spaces ignored', () => {
+    expect(out[0].items).toEqual([{ description: 'MacBook', amount: 700 }])
+  })
+  it('keeps the 3 biggest items, biggest first', () => {
+    const many = [1, 5, 3, 4].map(n => ({ description: `x${n}`, amount: n * 1000, date: '2026-11-02' }))
+    const big = leftOutMonths({ revenues: tmRevenues, expenses: [...tmExpenses, ...many] }, typical, [])
+    expect(big.find(o => o.key === '2026-11' && o.kind === 'spending').items.map(i => i.amount)).toEqual([5000, 4000, 3000])
+  })
+  it('empty when nothing is above the threshold', () => {
+    expect(leftOutMonths(data, { ...typical, income: 1e9, spending: 1e9 }, [])).toEqual([])
+  })
 })

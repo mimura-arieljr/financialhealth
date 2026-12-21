@@ -117,3 +117,27 @@ export function netCashAsOf({ banks, revenues, expenses }, asOf) {
 export function projectCash(start, monthlySavings, fromKey, count = 12) {
   return Array.from({ length: count }, (_, i) => ({ key: shiftMonth(fromKey, i + 1), cash: start + (i + 1) * monthlySavings }))
 }
+
+// Months more than `threshold` x typical, with their 3 biggest items (recurring bills skipped)
+export function leftOutMonths({ revenues, expenses }, typical, recurringDescriptions, threshold = 1.25) {
+  const norm = (d) => (d || '').trim().toLowerCase()
+  const recurring = new Set(recurringDescriptions.map(norm))
+  const kinds = [
+    { kind: 'income', rows: revenues, typical: typical.income, keep: () => true },
+    { kind: 'spending', rows: expenses, typical: typical.spending, keep: (r) => !recurring.has(norm(r.description)) },
+  ]
+  const out = []
+  for (const key of typical.keys) {
+    for (const k of kinds) {
+      const total = sumInMonth(k.rows, key)
+      if (total <= k.typical * threshold) continue
+      const items = k.rows
+        .filter(r => r.date?.slice(0, 7) === key && k.keep(r))
+        .map(r => ({ description: r.description, amount: Number(r.amount) }))
+        .sort((a, b) => b.amount - a.amount)
+        .slice(0, 3)
+      out.push({ key, kind: k.kind, total, above: total - k.typical, items })
+    }
+  }
+  return out
+}
